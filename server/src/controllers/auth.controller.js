@@ -1,0 +1,44 @@
+const User = require("../models/User");
+const { createSession, revokeSession } = require("../services/session.service");
+const { hashPassword, verifyPassword } = require("../services/password.service");
+
+const dummyHashPromise = hashPassword("invalid-login-timing-comparison");
+
+const publicUser = (user) => ({ id: user.id, name: user.name, email: user.email });
+
+const register = async (req, res) => {
+  const { name, email, password } = req.validated.body;
+  const passwordHash = await hashPassword(password);
+  const user = await User.create({ name, email, passwordHash });
+  const session = await createSession(user.id);
+
+  res.status(201).json({
+    success: true,
+    user: publicUser(user),
+    token: session.token,
+    expiresAt: session.expiresAt
+  });
+};
+
+const login = async (req, res) => {
+  const { email, password } = req.validated.body;
+  const user = await User.findOne({ email }).select("+passwordHash");
+  const hash = user ? user.passwordHash : await dummyHashPromise;
+  const matches = await verifyPassword(password, hash);
+
+  if (!user || !matches) {
+    return res.status(401).json({ success: false, message: "Invalid email or password" });
+  }
+
+  const session = await createSession(user.id);
+  res.json({ success: true, user: publicUser(user), token: session.token, expiresAt: session.expiresAt });
+};
+
+const me = (req, res) => res.json({ success: true, user: publicUser(req.user) });
+
+const logout = async (req, res) => {
+  await revokeSession(req.sessionToken);
+  res.status(204).end();
+};
+
+module.exports = { register, login, me, logout };
