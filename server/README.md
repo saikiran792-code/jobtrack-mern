@@ -10,7 +10,7 @@ npm install
 npm run dev
 ```
 
-Set `MONGO_URI` to your MongoDB connection string. Set `CLIENT_ORIGIN` to the exact browser origin allowed to call the API, for example `http://localhost:5173`. The API listens on `PORT` (default `5000`).
+Set `MONGO_URI` to your MongoDB connection string. Set `FRONTEND_URL` to the deployed Vercel origin (for example, `https://your-app.vercel.app`); localhost Vite origins are allowed for development. The API listens on `PORT` (default `5000`).
 
 ## Authentication
 

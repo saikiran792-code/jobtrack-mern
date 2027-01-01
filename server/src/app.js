@@ -10,7 +10,14 @@ const app = express();
 
 app.disable("x-powered-by");
 app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_ORIGIN || false }));
+const allowedOrigins = new Set([
+  "http://localhost:5173",
+  "http://127.0.0.1:5173"
+]);
+if (process.env.FRONTEND_URL) {
+  process.env.FRONTEND_URL.split(",").map((origin) => origin.trim()).filter(Boolean).forEach((origin) => allowedOrigins.add(origin));
+}
+app.use(cors({ origin: (origin, callback) => callback(null, !origin || allowedOrigins.has(origin)) }));
 if (process.env.NODE_ENV !== "test") app.use(morgan("combined"));
 app.use(express.json({ limit: "10kb" }));
 app.use("/api/health", healthRoutes);
