@@ -6,6 +6,7 @@ import { useAuth } from './context/useAuth'
 import { ApplicationsPage } from './pages/ApplicationsPage'
 import { AuthPage } from './pages/AuthPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { ChangePasswordPage } from './pages/ChangePasswordPage'
 import { JobDetailsPage } from './pages/JobDetailsPage'
 import { JobFormPage } from './pages/JobFormPage'
 import './App.css'
@@ -18,8 +19,8 @@ function PublicOnly({ children }) {
 
 function AppRoutes() {
   return <Routes>
-    <Route path="/login" element={<PublicOnly><AuthPage /></PublicOnly>} />
-    <Route path="/register" element={<PublicOnly><AuthPage register /></PublicOnly>} />
+    <Route path="/login" element={<PublicOnly><AuthPage key="login" /></PublicOnly>} />
+    <Route path="/register" element={<PublicOnly><AuthPage key="register" register /></PublicOnly>} />
     <Route element={<ProtectedRoute />}>
       <Route element={<AppShell />}>
         <Route index element={<Navigate to="/dashboard" replace />} />
@@ -28,6 +29,7 @@ function AppRoutes() {
         <Route path="/applications/new" element={<JobFormPage />} />
         <Route path="/applications/:id/edit" element={<JobFormPage edit />} />
         <Route path="/applications/:id" element={<JobDetailsPage />} />
+        <Route path="/settings/security" element={<ChangePasswordPage />} />
       </Route>
     </Route>
     <Route path="*" element={<Navigate to="/dashboard" replace />} />

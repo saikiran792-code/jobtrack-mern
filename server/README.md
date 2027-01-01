@@ -12,6 +12,12 @@ npm run dev
 
 Set `MONGO_URI` to your MongoDB connection string. Set `FRONTEND_URL` to the deployed Vercel origin (for example, `https://your-app.vercel.app`); localhost Vite origins are allowed for development. The API listens on `PORT` (default `5000`).
 
+## Email verification
+
+Registration sends a six-digit email verification code through the Brevo HTTP API. Add `BREVO_API_KEY` and `EMAIL_FROM` to the server environment. `EMAIL_FROM` must be a sender address verified in Brevo. Codes expire after 10 minutes, are stored as password-style hashes, allow five attempts, and can be resent once per minute up to three times per 10-minute window. Existing accounts remain able to sign in.
+
+Authenticated users can change their password from the Change password item in the sidebar. The current password is required; changing the password revokes the user's other sessions and keeps the current session active.
+
 ## Authentication
 
 Create an account with `POST /api/auth/register`, or sign in with `POST /api/auth/login`. Both return a random bearer token with a 30-day expiry. Send it as `Authorization: Bearer <token>`. Tokens are stored only as SHA-256 hashes in MongoDB. `POST /api/auth/logout` revokes the current token; `GET /api/auth/me` returns the current account.

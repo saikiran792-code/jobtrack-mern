@@ -17,5 +17,9 @@ const findSession = (token) => Session.findOne({
 }).select("+tokenHash").populate("user");
 
 const revokeSession = (token) => Session.deleteOne({ tokenHash: hashToken(token) });
+const revokeOtherSessions = (userId, currentToken) => Session.deleteMany({
+  user: userId,
+  tokenHash: { $ne: hashToken(currentToken) }
+});
 
-module.exports = { createSession, findSession, revokeSession };
+module.exports = { createSession, findSession, revokeSession, revokeOtherSessions };

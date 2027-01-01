@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { BriefcaseBusiness, ChartNoAxesCombined, CirclePlus, LayoutDashboard, LogOut, Menu, X } from 'lucide-react'
+import { BriefcaseBusiness, ChartNoAxesCombined, CirclePlus, KeyRound, LayoutDashboard, LogOut, Menu, X } from 'lucide-react'
 import { useAuth } from '../context/useAuth'
 
 function Brand() {
@@ -22,6 +22,7 @@ export function AppShell() {
   const links = [
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
     { to: '/applications', label: 'My applications', icon: ChartNoAxesCombined },
+    { to: '/settings/security', label: 'Change password', icon: KeyRound },
   ]
 
   return <div className="app-frame">

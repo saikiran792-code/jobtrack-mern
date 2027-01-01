@@ -8,5 +8,14 @@ const registerSchema = z.object({
 }).strict();
 
 const loginSchema = z.object({ email, password: z.string().min(1).max(128) }).strict();
+const verifyEmailSchema = z.object({
+  email,
+  code: z.string().regex(/^\d{6}$/, "Enter the six-digit verification code")
+}).strict();
+const resendVerificationSchema = z.object({ email }).strict();
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1).max(128),
+  newPassword: z.string().min(10).max(128)
+}).strict();
 
-module.exports = { registerSchema, loginSchema };
+module.exports = { registerSchema, loginSchema, verifyEmailSchema, resendVerificationSchema, changePasswordSchema };
