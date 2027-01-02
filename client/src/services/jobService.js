@@ -1,5 +1,7 @@
 import api from './api'
 
+const notifyJobsChanged = () => window.dispatchEvent(new Event('jobtrack:jobs-changed'))
+
 export const jobService = {
   async list(params = {}) {
     return (await api.get('/api/jobs', { params })).data
@@ -21,12 +23,18 @@ export const jobService = {
     return (await api.get(`/api/jobs/${id}`)).data
   },
   async create(fields) {
-    return (await api.post('/api/jobs', fields)).data
+    const response = (await api.post('/api/jobs', fields)).data
+    notifyJobsChanged()
+    return response
   },
   async update(id, fields) {
-    return (await api.patch(`/api/jobs/${id}`, fields)).data
+    const response = (await api.patch(`/api/jobs/${id}`, fields)).data
+    notifyJobsChanged()
+    return response
   },
   async remove(id) {
-    return api.delete(`/api/jobs/${id}`)
+    const response = await api.delete(`/api/jobs/${id}`)
+    notifyJobsChanged()
+    return response
   },
 }

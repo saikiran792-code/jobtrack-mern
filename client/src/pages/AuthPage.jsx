@@ -33,7 +33,7 @@ export function AuthPage({ register = false }) {
       } else {
         await login(credentials)
       }
-      navigate(location.state?.from?.pathname || '/dashboard', { replace: true })
+      navigate('/welcome', { replace: true, state: { from: location.state?.from?.pathname } })
     } catch (requestError) {
       setError(getErrorMessage(
         requestError,

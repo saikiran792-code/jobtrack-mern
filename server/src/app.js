@@ -5,11 +5,16 @@ const morgan = require("morgan");
 const healthRoutes = require("./routes/health.routes");
 const authRoutes = require("./routes/auth.routes");
 const jobsRoutes = require("./routes/jobs.routes");
+const resumeRoutes = require("./routes/resume.routes");
 
 const app = express();
 
 app.disable("x-powered-by");
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: { frameSrc: ["'self'", "blob:"] }
+  }
+}));
 const allowedOrigins = new Set([
   "http://localhost:5173",
   "http://127.0.0.1:5173"
@@ -23,6 +28,7 @@ app.use(express.json({ limit: "10kb" }));
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/jobs", jobsRoutes);
+app.use("/api/resume", resumeRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ success: false, message: "Route not found" });
@@ -32,7 +38,10 @@ app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
 
   if (error.type === "entity.too.large") {
-    return res.status(413).json({ success: false, message: "Request body is too large" });
+    const message = req.path.startsWith("/api/resume")
+      ? "The PDF must be 2 MB or smaller"
+      : "Request body is too large";
+    return res.status(413).json({ success: false, message });
   }
   if (error.type === "entity.parse.failed") {
     return res.status(400).json({ success: false, message: "Invalid JSON body" });

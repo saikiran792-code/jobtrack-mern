@@ -17,6 +17,9 @@ Searching for a job often involves applying to multiple companies and tracking d
 - **Application Status Tracking:** Track saved, applied, interview, offer, rejected, and withdrawn applications.
 - **Responsive Design:** Use the application across desktop and mobile devices.
 - **Persistent Storage:** Store user accounts and job applications in MongoDB.
+- **Private Resume:** Upload, view, replace, and delete a PDF resume stored in MongoDB, limited to 2 MB per account.
+- **Recommended Actions:** See local reminders for follow-ups and active applications with no update for seven days.
+- **Welcome Page:** Continue to a personalized welcome screen after signing in or registering.
 
 ## Tech Stack
 
@@ -164,6 +167,15 @@ The backend provides REST APIs for authentication and job application management
 | GET    | `/api/auth/me`       | Get current user    |
 | POST   | `/api/auth/password` | Change password for the signed-in user |
 | POST   | `/api/auth/logout`   | Log out             |
+
+### Resume
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| GET | `/api/resume` | Get the signed-in user's resume details |
+| GET | `/api/resume/file` | View the signed-in user's PDF resume |
+| PUT | `/api/resume` | Upload or replace a PDF resume (maximum 2 MB) |
+| DELETE | `/api/resume` | Delete the signed-in user's resume |
 
 ### Job Applications
 

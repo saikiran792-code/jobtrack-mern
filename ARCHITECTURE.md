@@ -8,6 +8,7 @@ MERN is MongoDB, Express, React, and Node.js. JobTrack uses MongoDB Atlas for da
 
 - `client/` contains the React website. `src/pages/` contains screens, `src/components/` contains reusable pieces, `src/context/` holds signed-in user state, and `src/services/` sends API requests.
 - `server/` contains the Express API. `src/routes/` maps URLs to actions, `src/controllers/` handles those actions, `src/models/` describes MongoDB documents, `src/validators/` checks request fields, and `src/services/` contains password and session helpers.
+- Resume PDF data is stored in a MongoDB document associated with its owner; it is not written to the server filesystem.
 - `screenshots/` contains project screenshots.
 
 ## How a request travels
@@ -27,6 +28,14 @@ Passwords are hashed with Node's `scrypt` password-hashing function. The server 
 ## Job applications
 
 All `/api/jobs` routes require a valid session. Each database operation scopes records to the signed-in user. The dashboard and My Applications page read these records through the same API; users can add, view, edit, and delete their own applications.
+
+## Resume and notifications
+
+Resume routes require a valid session and query only the current user's resume. The API accepts PDF data up to 2 MB and stores the file bytes in MongoDB. The browser can read, replace, and delete that user's file; no server disk or outside storage service is used.
+
+The notification bell loads the signed-in user's applications through the authenticated jobs API. It suggests due follow-ups and active applications with no update for seven days. The recommendations are calculated in the browser and no email or outside notification service is involved.
+
+After registration or login, the API response tells the client whether the welcome is for a newly registered user or a returning user. The client shows the matching greeting and a button to continue to the dashboard.
 
 ## Deployment and environment variables
 

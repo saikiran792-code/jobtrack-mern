@@ -11,7 +11,7 @@ const register = async (req, res) => {
   const passwordHash = await hashPassword(password);
   const user = await User.create({ name, email, passwordHash });
   const session = await createSession(user.id);
-  res.status(201).json({ success: true, user: publicUser(user), token: session.token, expiresAt: session.expiresAt });
+  res.status(201).json({ success: true, firstLogin: true, user: publicUser(user), token: session.token, expiresAt: session.expiresAt });
 };
 
 const login = async (req, res) => {
@@ -24,7 +24,7 @@ const login = async (req, res) => {
     return res.status(401).json({ success: false, message: "Invalid email or password" });
   }
   const session = await createSession(user.id);
-  res.json({ success: true, user: publicUser(user), token: session.token, expiresAt: session.expiresAt });
+  res.json({ success: true, firstLogin: false, user: publicUser(user), token: session.token, expiresAt: session.expiresAt });
 };
 
 const me = (req, res) => res.json({ success: true, user: publicUser(req.user) });

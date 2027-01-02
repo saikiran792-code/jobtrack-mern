@@ -16,6 +16,14 @@ Authenticated users can change their password from the Change password item in t
 
 Email-based password recovery is not available. A signed-in user can change their password from the Change password item in the sidebar; the current password is required.
 
+## Resumes
+
+Signed-in users can upload, view, replace, and delete one PDF resume from My resume. The API stores its bytes in MongoDB and scopes every resume request to the authenticated user. Files must be valid PDFs no larger than 2 MB; no disk or external storage service is used.
+
+## Recommended actions
+
+The client builds the notification list from the signed-in user's applications. It highlights due follow-ups and active applications with no update for seven days. No email or outside notification service is used.
+
 ## Authentication
 
 Create an account with `POST /api/auth/register`, or sign in with `POST /api/auth/login`. Both return a random bearer token with a 30-day expiry. Send it as `Authorization: Bearer <token>`. Tokens are stored only as SHA-256 hashes in MongoDB. `POST /api/auth/logout` revokes the current token; `GET /api/auth/me` returns the current account.

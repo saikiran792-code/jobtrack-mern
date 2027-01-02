@@ -9,6 +9,9 @@ import { DashboardPage } from './pages/DashboardPage'
 import { ChangePasswordPage } from './pages/ChangePasswordPage'
 import { JobDetailsPage } from './pages/JobDetailsPage'
 import { JobFormPage } from './pages/JobFormPage'
+import { ResumePage } from './pages/ResumePage'
+import { ResumeViewerPage } from './pages/ResumeViewerPage'
+import { WelcomePage } from './pages/WelcomePage'
 import './App.css'
 
 function PublicOnly({ children }) {
@@ -24,12 +27,15 @@ function AppRoutes() {
     <Route element={<ProtectedRoute />}>
       <Route element={<AppShell />}>
         <Route index element={<Navigate to="/dashboard" replace />} />
+        <Route path="/welcome" element={<WelcomePage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/applications" element={<ApplicationsPage />} />
         <Route path="/applications/new" element={<JobFormPage />} />
         <Route path="/applications/:id/edit" element={<JobFormPage edit />} />
         <Route path="/applications/:id" element={<JobDetailsPage />} />
         <Route path="/settings/security" element={<ChangePasswordPage />} />
+        <Route path="/settings/resume" element={<ResumePage />} />
+        <Route path="/settings/resume/view" element={<ResumeViewerPage />} />
       </Route>
     </Route>
     <Route path="*" element={<Navigate to="/dashboard" replace />} />
