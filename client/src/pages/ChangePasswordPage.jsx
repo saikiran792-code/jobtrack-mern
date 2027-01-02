@@ -3,6 +3,7 @@ import { KeyRound } from 'lucide-react'
 import { PageHeading } from '../components/Ui'
 import { authService } from '../services/authService'
 import { getErrorMessage } from '../services/api'
+import { PasswordField } from '../components/PasswordField'
 
 export function ChangePasswordPage() {
   const [fields, setFields] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' })
@@ -50,10 +51,10 @@ export function ChangePasswordPage() {
       <div className="panel-body">
         {error && <div className="notice" role="alert" style={{ marginBottom: 18 }}>{error}</div>}
         {notice && <div className="notice success" role="status" style={{ marginBottom: 18 }}>{notice}</div>}
-        <form className="form-stack" onSubmit={submit}>
-          <div className="field"><label htmlFor="current-password">Current password</label><input id="current-password" name="currentPassword" type="password" autoComplete="current-password" value={fields.currentPassword} onChange={update} maxLength={128} required /></div>
-          <div className="field"><label htmlFor="new-password">New password</label><input id="new-password" name="newPassword" type="password" autoComplete="new-password" value={fields.newPassword} onChange={update} minLength={10} maxLength={128} required /><span className="field-hint">Use at least 10 characters.</span></div>
-          <div className="field"><label htmlFor="confirm-password">Confirm new password</label><input id="confirm-password" name="confirmPassword" type="password" autoComplete="new-password" value={fields.confirmPassword} onChange={update} minLength={10} maxLength={128} required /></div>
+        <form className="form-stack" onSubmit={submit} autoComplete="off">
+          <PasswordField id="current-password" name="currentPassword" label="Current password" autoComplete="current-password" value={fields.currentPassword} onChange={update} />
+          <PasswordField id="new-password" name="newPassword" label="New password" autoComplete="new-password" value={fields.newPassword} onChange={update} minLength={10} hint="Use at least 10 characters." />
+          <PasswordField id="confirm-password" name="confirmPassword" label="Confirm new password" autoComplete="new-password" value={fields.confirmPassword} onChange={update} minLength={10} />
           <button className="btn btn-primary" type="submit" disabled={pending}><KeyRound size={15} /> {pending ? 'Changing password…' : 'Change password'}</button>
         </form>
       </div>

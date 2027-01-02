@@ -21,6 +21,10 @@
 .field label { color: #414b44; font-size: 12px; font-weight: 700; }
 .field input, .field select, .field textarea, .search-box input { width: 100%; border: 1px solid #dfe4de; background: #fff; border-radius: 8px; padding: 11px 12px; outline: none; color: var(--ink); transition: border-color .15s, box-shadow .15s; }
 .field input, .field select { min-height: 43px; }
+.password-input-wrap { position: relative; display: flex; align-items: center; }
+.password-input-wrap input { padding-right: 44px; }
+.password-visibility { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: #778078; cursor: pointer; }
+.password-visibility:hover, .password-visibility:focus-visible { color: var(--green-dark); background: #f1f5f1; outline: none; }
 .field textarea { min-height: 112px; resize: vertical; }
 .field input:focus, .field select:focus, .field textarea:focus, .search-box:focus-within { border-color: #7eaa88; box-shadow: 0 0 0 3px rgba(74, 133, 89, .1); }
 .field input::placeholder, .field textarea::placeholder { color: #a3aaa4; }

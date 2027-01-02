@@ -18,6 +18,8 @@ Registration sends a six-digit email verification code through the Brevo HTTP AP
 
 Authenticated users can change their password from the Change password item in the sidebar. The current password is required; changing the password revokes the user's other sessions and keeps the current session active.
 
+Users who forget their password can request a six-digit code with `POST /api/auth/forgot-password`, then set a new password with `POST /api/auth/reset-password`. The reset code is hashed, expires after 15 minutes, allows five incorrect attempts, and requests are limited to three per account per hour with a one-minute cooldown. The request endpoint always returns the same message whether or not the email belongs to an account. A successful reset revokes all active sessions.
+
 ## Authentication
 
 Create an account with `POST /api/auth/register`, or sign in with `POST /api/auth/login`. Both return a random bearer token with a 30-day expiry. Send it as `Authorization: Bearer <token>`. Tokens are stored only as SHA-256 hashes in MongoDB. `POST /api/auth/logout` revokes the current token; `GET /api/auth/me` returns the current account.

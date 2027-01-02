@@ -106,12 +106,14 @@ Create a `.env` file inside the `server` folder.
 
 Configure the required environment variables using the backend's `.env.example` as a reference.
 
-At minimum, configure:
+Configure the server variables shown in `server/.env.example`:
 
 ```env
-MONGO_URI=your_mongodb_connection_string
+MONGO_URI=mongodb+srv://<username>:<password>@<cluster-url>/jobtrack?retryWrites=true&w=majority
 PORT=5000
-CLIENT_ORIGIN=http://localhost:5173
+FRONTEND_URL=http://localhost:5173
+BREVO_API_KEY=your_brevo_api_key
+EMAIL_FROM=verified-sender@example.com
 ```
 
 Use your actual local MongoDB connection string or MongoDB Atlas connection string.
@@ -161,6 +163,9 @@ The backend provides REST APIs for authentication and job application management
 | ------ | -------------------- | ------------------- |
 | POST   | `/api/auth/register` | Register a new user |
 | POST   | `/api/auth/login`    | Log in              |
+| POST   | `/api/auth/verify-email` | Confirm a registration code |
+| POST   | `/api/auth/forgot-password` | Request a reset code |
+| POST   | `/api/auth/reset-password` | Save a new password using a code |
 | GET    | `/api/auth/me`       | Get current user    |
 | POST   | `/api/auth/logout`   | Log out             |
 

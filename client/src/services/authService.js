@@ -19,6 +19,12 @@ export const authService = {
   async changePassword(fields) {
     return (await api.post('/api/auth/password', fields)).data
   },
+  async forgotPassword(fields) {
+    return (await api.post('/api/auth/forgot-password', fields)).data
+  },
+  async resetPassword(fields) {
+    return (await api.post('/api/auth/reset-password', fields)).data
+  },
   async logout() {
     return api.post('/api/auth/logout')
   },

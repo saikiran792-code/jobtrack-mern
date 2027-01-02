@@ -1,8 +1,8 @@
 const { randomInt } = require("node:crypto");
 const User = require("../models/User");
-const { createSession, revokeOtherSessions, revokeSession } = require("../services/session.service");
+const { createSession, revokeOtherSessions, revokeSession, revokeAllSessions } = require("../services/session.service");
 const { hashPassword, verifyPassword } = require("../services/password.service");
-const { sendVerificationCode } = require("../services/email.service");
+const { sendVerificationCode, sendPasswordResetCode } = require("../services/email.service");
 
 const dummyHashPromise = hashPassword("invalid-login-timing-comparison");
 const VERIFICATION_TTL_MS = 10 * 60 * 1000;
@@ -10,6 +10,11 @@ const VERIFICATION_MAX_ATTEMPTS = 5;
 const VERIFICATION_MAX_RESENDS = 3;
 const VERIFICATION_RESEND_WINDOW_MS = 10 * 60 * 1000;
 const VERIFICATION_RESEND_COOLDOWN_MS = 60 * 1000;
+const RESET_TTL_MS = 15 * 60 * 1000;
+const RESET_MAX_ATTEMPTS = 5;
+const RESET_MAX_REQUESTS = 3;
+const RESET_WINDOW_MS = 60 * 60 * 1000;
+const RESET_COOLDOWN_MS = 60 * 1000;
 
 const publicUser = (user) => ({ id: user.id, name: user.name, email: user.email });
 
@@ -172,9 +177,74 @@ const changePassword = async (req, res) => {
   res.json({ success: true, message: "Password changed successfully." });
 };
 
+const forgotPassword = async (req, res) => {
+  const { email } = req.validated.body;
+  const genericReply = { success: true, message: "If an account with that email exists, a password reset code will be sent." };
+  const user = await User.findOne({ email }).select(
+    "+passwordResetWindowStartedAt +passwordResetRequests +passwordResetLastSentAt"
+  );
+  if (!user) return res.json(genericReply);
+
+  const now = new Date();
+  const windowExpired = !user.passwordResetWindowStartedAt || now - user.passwordResetWindowStartedAt >= RESET_WINDOW_MS;
+  if (!windowExpired && user.passwordResetRequests >= RESET_MAX_REQUESTS) return res.json(genericReply);
+  if (!windowExpired && user.passwordResetLastSentAt && now - user.passwordResetLastSentAt < RESET_COOLDOWN_MS) return res.json(genericReply);
+
+  const code = String(randomInt(100000, 1000000));
+  user.passwordResetCodeHash = await hashPassword(code);
+  user.passwordResetExpiresAt = new Date(now.getTime() + RESET_TTL_MS);
+  user.passwordResetAttempts = 0;
+  user.passwordResetLastSentAt = now;
+  if (windowExpired) {
+    user.passwordResetWindowStartedAt = now;
+    user.passwordResetRequests = 0;
+  }
+  user.passwordResetRequests += 1;
+  await user.save();
+
+  try {
+    await sendPasswordResetCode({ email: user.email, name: user.name, code });
+  } catch (error) {
+    console.error("Password reset email delivery failed:", error.message);
+  }
+  return res.json(genericReply);
+};
+
+const resetPassword = async (req, res) => {
+  const { email, code, newPassword } = req.validated.body;
+  const user = await User.findOne({ email }).select("+passwordResetCodeHash +passwordResetExpiresAt +passwordResetAttempts");
+  if (!user || !user.passwordResetCodeHash || !user.passwordResetExpiresAt || user.passwordResetExpiresAt <= new Date()) {
+    return res.status(400).json({ success: false, message: "The email or reset code is invalid or expired." });
+  }
+  if (user.passwordResetAttempts >= RESET_MAX_ATTEMPTS) {
+    return res.status(400).json({ success: false, message: "The email or reset code is invalid or expired." });
+  }
+
+  const attempt = await User.updateOne(
+    { _id: user._id, passwordResetAttempts: { $lt: RESET_MAX_ATTEMPTS }, passwordResetExpiresAt: { $gt: new Date() } },
+    { $inc: { passwordResetAttempts: 1 } }
+  );
+  if (!attempt.modifiedCount) return res.status(400).json({ success: false, message: "The email or reset code is invalid or expired." });
+
+  if (!(await verifyPassword(code, user.passwordResetCodeHash))) {
+    return res.status(400).json({ success: false, message: "The email or reset code is invalid or expired." });
+  }
+  const passwordHash = await hashPassword(newPassword);
+  const updated = await User.updateOne(
+    { _id: user._id, passwordResetCodeHash: user.passwordResetCodeHash, passwordResetExpiresAt: { $gt: new Date() } },
+    { $set: { passwordHash }, $unset: {
+      passwordResetCodeHash: 1, passwordResetExpiresAt: 1, passwordResetAttempts: 1,
+      passwordResetWindowStartedAt: 1, passwordResetRequests: 1, passwordResetLastSentAt: 1
+    } }
+  );
+  if (!updated.modifiedCount) return res.status(400).json({ success: false, message: "The email or reset code is invalid or expired." });
+  await revokeAllSessions(user.id);
+  res.json({ success: true, message: "Your password was reset. Sign in with your new password." });
+};
+
 const logout = async (req, res) => {
   await revokeSession(req.sessionToken);
   res.status(204).end();
 };
 
-module.exports = { register, verifyEmail, resendVerification, login, me, changePassword, logout };
+module.exports = { register, verifyEmail, resendVerification, login, me, changePassword, forgotPassword, resetPassword, logout };

@@ -21,5 +21,6 @@ const revokeOtherSessions = (userId, currentToken) => Session.deleteMany({
   user: userId,
   tokenHash: { $ne: hashToken(currentToken) }
 });
+const revokeAllSessions = (userId) => Session.deleteMany({ user: userId });
 
-module.exports = { createSession, findSession, revokeSession, revokeOtherSessions };
+module.exports = { createSession, findSession, revokeSession, revokeOtherSessions, revokeAllSessions };

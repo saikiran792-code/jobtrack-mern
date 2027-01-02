@@ -6,7 +6,7 @@ const escapeHtml = (value) => value.replace(/[&<>"']/g, (character) => ({
   "'": "&#39;"
 })[character]);
 
-const sendVerificationCode = async ({ email, name, code }) => {
+const sendCodeEmail = async ({ email, name = "there", code, subject, purpose, expiresMinutes }) => {
   const apiKey = process.env.BREVO_API_KEY;
   const senderEmail = process.env.EMAIL_FROM;
   if (!apiKey || !senderEmail) {
@@ -20,9 +20,9 @@ const sendVerificationCode = async ({ email, name, code }) => {
     body: JSON.stringify({
       sender: { email: senderEmail, name: "JobTrack" },
       to: [{ email, name }],
-      subject: "Your JobTrack verification code",
-      textContent: `Hi ${name}, your JobTrack verification code is ${code}. It expires in 10 minutes.`,
-      htmlContent: `<p>Hi ${safeName},</p><p>Your JobTrack verification code is:</p><p style="font-size:24px;font-weight:bold;letter-spacing:5px">${code}</p><p>This code expires in 10 minutes. If you did not create a JobTrack account, you can ignore this email.</p>`
+      subject,
+      textContent: `Hi ${name}, your JobTrack ${purpose} code is ${code}. It expires in ${expiresMinutes} minutes.`,
+      htmlContent: `<p>Hi ${safeName},</p><p>Your JobTrack ${purpose} code is:</p><p style="font-size:24px;font-weight:bold;letter-spacing:5px">${code}</p><p>This code expires in ${expiresMinutes} minutes. If you did not request this, you can ignore this email.</p>`
     })
   });
 
@@ -31,4 +31,18 @@ const sendVerificationCode = async ({ email, name, code }) => {
   }
 };
 
-module.exports = { sendVerificationCode };
+const sendVerificationCode = (details) => sendCodeEmail({
+  ...details,
+  subject: "Your JobTrack verification code",
+  purpose: "verification",
+  expiresMinutes: 10
+});
+
+const sendPasswordResetCode = (details) => sendCodeEmail({
+  ...details,
+  subject: "Your JobTrack password reset code",
+  purpose: "password reset",
+  expiresMinutes: 15
+});
+
+module.exports = { sendVerificationCode, sendPasswordResetCode };

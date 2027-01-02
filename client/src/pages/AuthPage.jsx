@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { authService } from '../services/authService'
 import { getErrorMessage } from '../services/api'
+import { PasswordField } from '../components/PasswordField'
 
 export function AuthPage({ register = false }) {
   const { login, register: createAccount, verifyEmail } = useAuth()
@@ -92,20 +93,21 @@ export function AuthPage({ register = false }) {
           : register ? 'Set up your workspace and start keeping track.' : 'Sign in to pick up where you left off.'}</p>
         {error && <div className="notice" role="alert" style={{ marginBottom: 18 }}>{error}</div>}
         {notice && <div className="notice success" role="status" style={{ marginBottom: 18 }}>{notice}</div>}
-        <form className="form-stack" onSubmit={submit} autoComplete="on">
+        <form className="form-stack" onSubmit={submit} autoComplete="off">
           {verificationPending ? <div className="field">
             <label htmlFor="verification-code">Verification code</label>
             <input id="verification-code" name="verification-code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={fields.code} onChange={(event) => update('code', event.target.value.replace(/\D/g, '').slice(0, 6))} required placeholder="Enter 6-digit code" />
           </div> : <>
             {register && <div className="field"><label htmlFor="register-name">Name</label><input id="register-name" name="register-name" autoComplete="name" value={fields.name} onChange={(event) => update('name', event.target.value)} maxLength={80} required placeholder="Your name" /></div>}
-            <div className="field"><label htmlFor={register ? 'register-email' : 'login-email'}>Email address</label><input id={register ? 'register-email' : 'login-email'} name={register ? 'register-email' : 'login-email'} type="email" autoComplete="username" value={fields.email} onChange={(event) => update('email', event.target.value)} maxLength={254} required placeholder="you@example.com" /></div>
-            <div className="field"><label htmlFor={register ? 'register-password' : 'login-password'}>Password</label><input id={register ? 'register-password' : 'login-password'} name={register ? 'register-password' : 'login-password'} type="password" autoComplete={register ? 'new-password' : 'current-password'} value={fields.password} onChange={(event) => update('password', event.target.value)} minLength={register ? 10 : 1} maxLength={128} required placeholder={register ? 'At least 10 characters' : 'Enter your password'} /></div>
+            <div className="field"><label htmlFor={register ? 'register-email' : 'login-email'}>Email address</label><input id={register ? 'register-email' : 'login-email'} name={register ? 'registerEmail' : 'loginEmail'} type="email" autoComplete={register ? 'section-register email' : 'section-login username'} value={fields.email} onChange={(event) => update('email', event.target.value)} maxLength={254} required placeholder="you@example.com" /></div>
+            <PasswordField id={register ? 'register-password' : 'login-password'} name={register ? 'registerPassword' : 'loginPassword'} label="Password" autoComplete={register ? 'new-password' : 'current-password'} value={fields.password} onChange={(event) => update('password', event.target.value)} minLength={register ? 10 : 1} placeholder={register ? 'At least 10 characters' : 'Enter your password'} />
           </>}
           <button className="btn btn-primary btn-block" type="submit" disabled={pending}>
             {pending ? <><span className="spinner" /> {verificationPending ? 'Verifying…' : register ? 'Creating account…' : 'Signing in…'}</> : <>{verificationPending ? 'Verify email' : register ? 'Create account' : 'Sign in'} <ArrowRight size={15} /></>}
           </button>
         </form>
         {verificationPending && <button className="btn btn-secondary btn-block" type="button" onClick={resendCode} disabled={pending} style={{ marginTop: 10 }}>Resend verification code</button>}
+        {!register && <div className="auth-switch"><Link to="/forgot-password">Forgot password?</Link></div>}
         <div className="auth-switch">{register ? 'Already have an account?' : 'New to JobTrack?'}<Link to={register ? '/login' : '/register'}>{register ? 'Sign in' : 'Create an account'}</Link></div>
         <div className="auth-note" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 30 }}><LockKeyhole size={13} /> Your account is private and secure.</div>
       </section>
