@@ -7,7 +7,6 @@ import { ApplicationsPage } from './pages/ApplicationsPage'
 import { AuthPage } from './pages/AuthPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { ChangePasswordPage } from './pages/ChangePasswordPage'
-import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { JobDetailsPage } from './pages/JobDetailsPage'
 import { JobFormPage } from './pages/JobFormPage'
 import './App.css'
@@ -22,7 +21,6 @@ function AppRoutes() {
   return <Routes>
     <Route path="/login" element={<PublicOnly><AuthPage key="login" /></PublicOnly>} />
     <Route path="/register" element={<PublicOnly><AuthPage key="register" register /></PublicOnly>} />
-    <Route path="/forgot-password" element={<PublicOnly><ForgotPasswordPage /></PublicOnly>} />
     <Route element={<ProtectedRoute />}>
       <Route element={<AppShell />}>
         <Route index element={<Navigate to="/dashboard" replace />} />

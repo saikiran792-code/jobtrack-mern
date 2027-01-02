@@ -40,9 +40,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   const login = useCallback(async (fields) => acceptSession(await authService.login(fields)), [acceptSession])
-  const register = useCallback((fields) => authService.register(fields), [])
-  const verifyEmail = useCallback(async (fields) => acceptSession(await authService.verifyEmail(fields)), [acceptSession])
-  const resendVerification = useCallback((fields) => authService.resendVerification(fields), [])
+  const register = useCallback(async (fields) => acceptSession(await authService.register(fields)), [acceptSession])
   const logout = useCallback(async () => {
     try {
       if (sessionStorage.getItem('jobtrack_token')) await authService.logout()
@@ -52,6 +50,6 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
-  const value = useMemo(() => ({ user, loading, login, register, verifyEmail, resendVerification, logout }), [user, loading, login, register, verifyEmail, resendVerification, logout])
+  const value = useMemo(() => ({ user, loading, login, register, logout }), [user, loading, login, register, logout])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

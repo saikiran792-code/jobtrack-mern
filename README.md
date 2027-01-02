@@ -102,7 +102,7 @@ cd server
 npm install
 ```
 
-Create a `.env` file inside the `server` folder.
+Create a `.env` file inside the `server` folder from `server/.env.example`.
 
 Configure the required environment variables using the backend's `.env.example` as a reference.
 
@@ -112,8 +112,6 @@ Configure the server variables shown in `server/.env.example`:
 MONGO_URI=mongodb+srv://<username>:<password>@<cluster-url>/jobtrack?retryWrites=true&w=majority
 PORT=5000
 FRONTEND_URL=http://localhost:5173
-BREVO_API_KEY=your_brevo_api_key
-EMAIL_FROM=verified-sender@example.com
 ```
 
 Use your actual local MongoDB connection string or MongoDB Atlas connection string.
@@ -163,10 +161,8 @@ The backend provides REST APIs for authentication and job application management
 | ------ | -------------------- | ------------------- |
 | POST   | `/api/auth/register` | Register a new user |
 | POST   | `/api/auth/login`    | Log in              |
-| POST   | `/api/auth/verify-email` | Confirm a registration code |
-| POST   | `/api/auth/forgot-password` | Request a reset code |
-| POST   | `/api/auth/reset-password` | Save a new password using a code |
 | GET    | `/api/auth/me`       | Get current user    |
+| POST   | `/api/auth/password` | Change password for the signed-in user |
 | POST   | `/api/auth/logout`   | Log out             |
 
 ### Job Applications
@@ -183,23 +179,14 @@ Protected endpoints require a valid bearer token.
 
 ## Testing
 
-Backend tests can be run using:
+Backend checks can be run using:
 
 ```bash
 cd server
 npm test
 ```
 
-The application was also manually tested for:
-
-- User registration and login
-- Creating job applications
-- Viewing saved applications
-- Editing applications
-- Deleting applications
-- Searching and filtering applications
-- Dashboard statistics
-- Logout and authentication flow
+The server test suite covers health status, validation, and unauthenticated access. Full account and application flow checks need a reachable MongoDB database.
 
 ## Security
 
